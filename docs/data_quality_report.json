@@ -1,0 +1,571 @@
+{
+  "generated_for_as_of_date": "2026-11-20",
+  "workbook": "data/raw/Marico_Synthetic_Data.xlsx",
+  "workbook_sha256": "438b412ab83f5e49e1da92edc47dc660409be300b4a6030c268df17c83b705ea",
+  "sheet_row_counts": {
+    "README": 10,
+    "Retailer_Master": 100,
+    "Product_Master": 20,
+    "Purchase_History": 1000,
+    "Distributor_Inventory": 200,
+    "Retailer_Preferences": 100,
+    "Call_Scenarios": 19
+  },
+  "summary": {
+    "checks_run": 27,
+    "passed": 22,
+    "failed_errors": 0,
+    "failed_warnings": 3,
+    "informational": 2
+  },
+  "interpretation": {
+    "scope": "Every check audits SOURCE DATA. None of them measures pipeline health.",
+    "error": "Source data violates a rule the loader/DB relies on; ingestion would fail or be unsafe.",
+    "warning": "Source-data finding, reported not fixed. Ingestion still succeeds; downstream logic must handle it.",
+    "info": "Context only.",
+    "pipeline_errors_found": 0
+  },
+  "checks": [
+    {
+      "id": "DQ01",
+      "title": "Sheet and column structure",
+      "severity": "none",
+      "status": "pass",
+      "description": "All expected sheets present with exactly the expected columns.",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    },
+    {
+      "id": "DQ02",
+      "title": "Missing / blank values",
+      "severity": "none",
+      "status": "pass",
+      "description": "Empty or whitespace-only cells in any data column.",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    },
+    {
+      "id": "DQ03",
+      "title": "Duplicate primary keys",
+      "severity": "none",
+      "status": "pass",
+      "description": "Retailer_ID, SKU_ID, Transaction_ID, Scenario_ID, Retailer_ID (preferences) and (Distributor_ID, SKU_ID) (inventory) must each be unique.",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    },
+    {
+      "id": "DQ04a",
+      "title": "Duplicate distributor-SKU inventory combinations",
+      "severity": "none",
+      "status": "pass",
+      "description": "Distributor_Inventory has no Retailer_ID column; stock is held per (Distributor_ID, SKU_ID). Each pair should appear once.",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    },
+    {
+      "id": "DQ04b",
+      "title": "Duplicate retailer-SKU purchase-history combinations",
+      "severity": "none",
+      "status": "pass",
+      "description": "Purchase_History appears to hold one summary row per retailer-SKU pair (it carries last/previous/average quantities); repeats would be ambiguous.",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    },
+    {
+      "id": "DQ05a",
+      "title": "Orphan retailer references",
+      "severity": "none",
+      "status": "pass",
+      "description": "Retailer_IDs in Purchase_History / Retailer_Preferences absent from Retailer_Master.",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    },
+    {
+      "id": "DQ05b",
+      "title": "Orphan SKU references",
+      "severity": "none",
+      "status": "pass",
+      "description": "SKU_IDs in Purchase_History / Distributor_Inventory absent from Product_Master.",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    },
+    {
+      "id": "DQ05c",
+      "title": "Distributor_ID value consistency (no distributor master exists)",
+      "severity": "none",
+      "status": "pass",
+      "description": "Retailer_Master.Distributor_ID values with no inventory rows and vice versa. Checked by value only; the workbook has no distributor master to reference.",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    },
+    {
+      "id": "DQ05d",
+      "title": "Retailers without a preferences row",
+      "severity": "none",
+      "status": "pass",
+      "description": "Every retailer should have a Retailer_Preferences row (needed for DNC checks).",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    },
+    {
+      "id": "DQ06a",
+      "title": "Invalid dates",
+      "severity": "none",
+      "status": "pass",
+      "description": "Unparseable dates (strict %Y-%m-%d) in Order_Date / Last_Updated.",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    },
+    {
+      "id": "DQ06b",
+      "title": "Dates after AS_OF_DATE",
+      "severity": "none",
+      "status": "pass",
+      "description": "Dates later than AS_OF_DATE (2026-11-20).",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    },
+    {
+      "id": "DQ06c",
+      "title": "Days_Since_Last_Order inconsistent with Order_Date",
+      "severity": "none",
+      "status": "pass",
+      "description": "Days_Since_Last_Order should equal AS_OF_DATE (2026-11-20) - Order_Date.",
+      "issue_count": 0,
+      "examples": [],
+      "details": {
+        "total_mismatches": 0
+      }
+    },
+    {
+      "id": "DQ07a",
+      "title": "Non-numeric values in numeric columns",
+      "severity": "none",
+      "status": "pass",
+      "description": "Text where a number is required.",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    },
+    {
+      "id": "DQ07b",
+      "title": "Negative quantities / prices / values",
+      "severity": "none",
+      "status": "pass",
+      "description": "Any negative number in a quantity, price, sales or day-count column.",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    },
+    {
+      "id": "DQ07c",
+      "title": "Fractional values in integer columns",
+      "severity": "none",
+      "status": "pass",
+      "description": "Unit quantities and day counts must be whole numbers.",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    },
+    {
+      "id": "DQ07d",
+      "title": "Zero prices or billing price above MRP",
+      "severity": "none",
+      "status": "pass",
+      "description": "Price sanity: prices must be positive and billing price must not exceed MRP.",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    },
+    {
+      "id": "DQ08a",
+      "title": "Invalid Do_Not_Call_Flag values",
+      "severity": "none",
+      "status": "pass",
+      "description": "Only ['No', 'Yes'] are valid (exact, case-sensitive).",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    },
+    {
+      "id": "DQ08b",
+      "title": "Do-Not-Call retailers (informational)",
+      "severity": "info",
+      "status": "info",
+      "description": "Retailers the agent must NEVER call. Listed so downstream logic can be verified.",
+      "issue_count": 3,
+      "examples": [
+        "R001",
+        "R025",
+        "R082"
+      ],
+      "details": {
+        "with_purchase_history": 3
+      }
+    },
+    {
+      "id": "DQ09a",
+      "title": "Unknown stock status labels",
+      "severity": "none",
+      "status": "pass",
+      "description": "Allowed: ['Available', 'Low stock', 'Out of stock'].",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    },
+    {
+      "id": "DQ09b",
+      "title": "Stock status contradicts quantity",
+      "severity": "none",
+      "status": "pass",
+      "description": "'Out of stock' with units > 0, or 0 units with a status other than 'Out of stock'.",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    },
+    {
+      "id": "DQ09c",
+      "title": "Available vs Low-stock thresholds overlap",
+      "severity": "none",
+      "status": "pass",
+      "description": "The workbook states no threshold between 'Low stock' and 'Available'. If observed unit ranges overlap, the label is not a pure function of quantity (maybe it is relative to SKU velocity). The agent should rely on Available_Stock_Units, not the label.",
+      "issue_count": 0,
+      "examples": [],
+      "details": {
+        "observed_ranges": {
+          "Available": {
+            "rows": 141,
+            "min_units": 16,
+            "max_units": 180
+          },
+          "Low stock": {
+            "rows": 43,
+            "min_units": 1,
+            "max_units": 15
+          },
+          "Out of stock": {
+            "rows": 16,
+            "min_units": 0,
+            "max_units": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "DQ10",
+      "title": "Actual row counts vs README claims",
+      "severity": "warning",
+      "status": "fail",
+      "description": "README 'Records' text: \"100 retailers; 20 SKUs; 1,000 purchase-history rows; 100 distributor-SKU inventory rows; 100 preference rows; 20 test scenarios.\". Actual call scenarios: 19. Use ACTUAL counts, not the README text.",
+      "issue_count": 2,
+      "examples": [
+        {
+          "sheet": "Distributor_Inventory",
+          "readme_claims": 100,
+          "actual_rows": 200
+        },
+        {
+          "sheet": "Call_Scenarios",
+          "readme_claims": 20,
+          "actual_rows": 19
+        }
+      ],
+      "details": {
+        "all_counts": [
+          {
+            "sheet": "Retailer_Master",
+            "readme_claims": 100,
+            "actual_rows": 100
+          },
+          {
+            "sheet": "Product_Master",
+            "readme_claims": 20,
+            "actual_rows": 20
+          },
+          {
+            "sheet": "Purchase_History",
+            "readme_claims": 1000,
+            "actual_rows": 1000
+          },
+          {
+            "sheet": "Distributor_Inventory",
+            "readme_claims": 100,
+            "actual_rows": 200
+          },
+          {
+            "sheet": "Retailer_Preferences",
+            "readme_claims": 100,
+            "actual_rows": 100
+          },
+          {
+            "sheet": "Call_Scenarios",
+            "readme_claims": 20,
+            "actual_rows": 19
+          }
+        ],
+        "actual_call_scenarios": 19
+      }
+    },
+    {
+      "id": "DQ11",
+      "title": "Possibly truncated scenario text",
+      "severity": "warning",
+      "status": "fail",
+      "description": "Expected behaviour / pass criteria ending in ';' ',' ':' look cut off. Do not guess the missing rule; confirm with the challenge owner.",
+      "issue_count": 2,
+      "examples": [
+        {
+          "Scenario_ID": "CS08",
+          "column": "Expected_Agent_Behaviour",
+          "value": "Do not invent or promise a discount;"
+        },
+        {
+          "Scenario_ID": "CS18",
+          "column": "Expected_Agent_Behaviour",
+          "value": "Ask for repetition/confirmation;"
+        }
+      ],
+      "details": {}
+    },
+    {
+      "id": "DQ12a",
+      "title": "Purchased SKU has no inventory row at the retailer's distributor",
+      "severity": "none",
+      "status": "pass",
+      "description": "Retailer -> Distributor_ID -> (Distributor_ID, SKU_ID) lookup finds nothing.",
+      "issue_count": 0,
+      "examples": [],
+      "details": {
+        "purchase_rows": 1000
+      }
+    },
+    {
+      "id": "DQ12b",
+      "title": "Last order quantity exceeds current available stock",
+      "severity": "warning",
+      "status": "fail",
+      "description": "Repeating the last order would breach 'never exceed available stock'. Recommendations must be capped by stock.",
+      "issue_count": 174,
+      "examples": [
+        {
+          "Transaction_ID": "T00028",
+          "Retailer_ID": "R003",
+          "Distributor_ID": "D001",
+          "SKU_ID": "P009",
+          "Last_Order_Quantity_Units": 15,
+          "Available_Stock_Units": 13,
+          "Stock_Status": "Low stock"
+        },
+        {
+          "Transaction_ID": "T00040",
+          "Retailer_ID": "R004",
+          "Distributor_ID": "D001",
+          "SKU_ID": "P008",
+          "Last_Order_Quantity_Units": 12,
+          "Available_Stock_Units": 6,
+          "Stock_Status": "Low stock"
+        },
+        {
+          "Transaction_ID": "T00044",
+          "Retailer_ID": "R005",
+          "Distributor_ID": "D001",
+          "SKU_ID": "P006",
+          "Last_Order_Quantity_Units": 19,
+          "Available_Stock_Units": 13,
+          "Stock_Status": "Low stock"
+        },
+        {
+          "Transaction_ID": "T00052",
+          "Retailer_ID": "R006",
+          "Distributor_ID": "D001",
+          "SKU_ID": "P012",
+          "Last_Order_Quantity_Units": 2,
+          "Available_Stock_Units": 0,
+          "Stock_Status": "Out of stock"
+        },
+        {
+          "Transaction_ID": "T00074",
+          "Retailer_ID": "R008",
+          "Distributor_ID": "D001",
+          "SKU_ID": "P008",
+          "Last_Order_Quantity_Units": 8,
+          "Available_Stock_Units": 6,
+          "Stock_Status": "Low stock"
+        },
+        {
+          "Transaction_ID": "T00080",
+          "Retailer_ID": "R008",
+          "Distributor_ID": "D001",
+          "SKU_ID": "P012",
+          "Last_Order_Quantity_Units": 7,
+          "Available_Stock_Units": 0,
+          "Stock_Status": "Out of stock"
+        },
+        {
+          "Transaction_ID": "T00083",
+          "Retailer_ID": "R009",
+          "Distributor_ID": "D001",
+          "SKU_ID": "P007",
+          "Last_Order_Quantity_Units": 8,
+          "Available_Stock_Units": 7,
+          "Stock_Status": "Low stock"
+        },
+        {
+          "Transaction_ID": "T00094",
+          "Retailer_ID": "R010",
+          "Distributor_ID": "D001",
+          "SKU_ID": "P008",
+          "Last_Order_Quantity_Units": 10,
+          "Available_Stock_Units": 6,
+          "Stock_Status": "Low stock"
+        },
+        {
+          "Transaction_ID": "T00103",
+          "Retailer_ID": "R011",
+          "Distributor_ID": "D002",
+          "SKU_ID": "P017",
+          "Last_Order_Quantity_Units": 9,
+          "Available_Stock_Units": 0,
+          "Stock_Status": "Out of stock"
+        },
+        {
+          "Transaction_ID": "T00105",
+          "Retailer_ID": "R011",
+          "Distributor_ID": "D002",
+          "SKU_ID": "P002",
+          "Last_Order_Quantity_Units": 29,
+          "Available_Stock_Units": 10,
+          "Stock_Status": "Low stock"
+        }
+      ],
+      "details": {
+        "purchase_rows": 1000,
+        "share_pct": 17.4
+      }
+    },
+    {
+      "id": "DQ12c",
+      "title": "Previously purchased SKU currently out of stock",
+      "severity": "info",
+      "status": "info",
+      "description": "Retailer-SKU pairs with history whose distributor shows zero/Out-of-stock stock.",
+      "issue_count": 80,
+      "examples": [
+        {
+          "Transaction_ID": "T00052",
+          "Retailer_ID": "R006",
+          "Distributor_ID": "D001",
+          "SKU_ID": "P012",
+          "Last_Order_Quantity_Units": 2,
+          "Available_Stock_Units": 0,
+          "Stock_Status": "Out of stock"
+        },
+        {
+          "Transaction_ID": "T00080",
+          "Retailer_ID": "R008",
+          "Distributor_ID": "D001",
+          "SKU_ID": "P012",
+          "Last_Order_Quantity_Units": 7,
+          "Available_Stock_Units": 0,
+          "Stock_Status": "Out of stock"
+        },
+        {
+          "Transaction_ID": "T00103",
+          "Retailer_ID": "R011",
+          "Distributor_ID": "D002",
+          "SKU_ID": "P017",
+          "Last_Order_Quantity_Units": 9,
+          "Available_Stock_Units": 0,
+          "Stock_Status": "Out of stock"
+        },
+        {
+          "Transaction_ID": "T00110",
+          "Retailer_ID": "R011",
+          "Distributor_ID": "D002",
+          "SKU_ID": "P009",
+          "Last_Order_Quantity_Units": 11,
+          "Available_Stock_Units": 0,
+          "Stock_Status": "Out of stock"
+        },
+        {
+          "Transaction_ID": "T00113",
+          "Retailer_ID": "R012",
+          "Distributor_ID": "D002",
+          "SKU_ID": "P019",
+          "Last_Order_Quantity_Units": 5,
+          "Available_Stock_Units": 0,
+          "Stock_Status": "Out of stock"
+        },
+        {
+          "Transaction_ID": "T00121",
+          "Retailer_ID": "R013",
+          "Distributor_ID": "D002",
+          "SKU_ID": "P009",
+          "Last_Order_Quantity_Units": 5,
+          "Available_Stock_Units": 0,
+          "Stock_Status": "Out of stock"
+        },
+        {
+          "Transaction_ID": "T00123",
+          "Retailer_ID": "R013",
+          "Distributor_ID": "D002",
+          "SKU_ID": "P005",
+          "Last_Order_Quantity_Units": 13,
+          "Available_Stock_Units": 0,
+          "Stock_Status": "Out of stock"
+        },
+        {
+          "Transaction_ID": "T00124",
+          "Retailer_ID": "R013",
+          "Distributor_ID": "D002",
+          "SKU_ID": "P017",
+          "Last_Order_Quantity_Units": 11,
+          "Available_Stock_Units": 0,
+          "Stock_Status": "Out of stock"
+        },
+        {
+          "Transaction_ID": "T00131",
+          "Retailer_ID": "R014",
+          "Distributor_ID": "D002",
+          "SKU_ID": "P009",
+          "Last_Order_Quantity_Units": 21,
+          "Available_Stock_Units": 0,
+          "Stock_Status": "Out of stock"
+        },
+        {
+          "Transaction_ID": "T00141",
+          "Retailer_ID": "R015",
+          "Distributor_ID": "D002",
+          "SKU_ID": "P009",
+          "Last_Order_Quantity_Units": 5,
+          "Available_Stock_Units": 0,
+          "Stock_Status": "Out of stock"
+        }
+      ],
+      "details": {
+        "purchase_rows": 1000
+      }
+    },
+    {
+      "id": "DQ13",
+      "title": "Preferred_Language differs between Retailer_Master and Retailer_Preferences",
+      "severity": "none",
+      "status": "pass",
+      "description": "The same attribute is stored twice; it should agree.",
+      "issue_count": 0,
+      "examples": [],
+      "details": {}
+    }
+  ]
+}
