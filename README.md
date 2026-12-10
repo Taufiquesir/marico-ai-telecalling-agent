@@ -47,7 +47,7 @@ An AI telecalling agent for Marico's General Trade (kirana) retailers. For each 
 | Frontend | React 19, Vite 7, TypeScript, Web Audio API, Vitest |
 | Language model | Claude through the official Anthropic SDK, **or** any OpenAI-compatible server (Groq, Gemini, OpenRouter, local Ollama) selected by environment variables |
 | Speech | Browser speech recognition / synthesis by default (no credentials); optional Deepgram, Whisper and OpenAI TTS adapters |
-| Tests | 472 Python tests, 20 frontend tests, plus two real-Chrome smoke scripts |
+| Tests | 472 Python tests, 26 frontend tests, plus two real-Chrome smoke scripts |
 | Source of truth for business rules | Plain, unit-tested Python in `engine/` and `config/business_rules.py`, not the language model |
 
 The central design rule: **the language model converses; Python decides.** Identity, prices, stock, quantities, consent, do-not-call and order creation are enforced in code. A wrong or manipulated model reply cannot create a wrong order.
@@ -58,7 +58,7 @@ The central design rule: **the language model converses; Python decides.** Ident
 
 | Category | What it covers | Result |
 |---|---|---|
-| **Tested with mocks and fakes** | Full Python suite (scripted model, mock STT/TTS, fake HTTP for provider adapters, fake Anthropic network for the SDK path) and frontend unit tests | 472 Python tests and 20 frontend tests passed at the last run |
+| **Tested with mocks and fakes** | Full Python suite (scripted model, mock STT/TTS, fake HTTP for provider adapters, fake Anthropic network for the SDK path) and frontend unit tests | 472 Python tests and 26 frontend tests passed at the last run |
 | **Tested in real headless Chrome** | `scripts/e2e_browser_smoke.py text`: real server, real WebSocket, a text call through the UI to a confirmed order (6 checks). `... voice`: Chrome's fake microphone device through voice activity detection, recording and the WebSocket to a mock STT (5 checks). Both use a **scripted model**. | Both passed |
 | **Tested with a live provider** | `scripts/live_checks.py smoke` against **Google Gemini** (`gemini-3.5-flash-lite`) through the OpenAI-compatible adapter: a Hindi text conversation with a scripted retailer, 11 model calls, 7 of 7 checks passed (tool calls, multi-step add and summary, no order created). This found and fixed one real adapter bug (Gemini 3 `thought_signature`). | **Passed for Gemini, text only.** The live Claude API, Deepgram, Whisper and OpenAI TTS were **not** tested. |
 | **Not tested** | Real human speech and recognition accuracy (especially Hindi), real text-to-speech audio, a real microphone and speaker, latency, voice in the seven regional languages, load and concurrency at scale | **Not tested** |

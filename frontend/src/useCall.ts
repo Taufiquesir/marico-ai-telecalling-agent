@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { api, ApiError, streamUrl } from "./api";
+import { stripEcho } from "./audio/echo";
 import { requestMicrophone, stopStream } from "./audio/microphone";
 import { AgentVoice, BrowserRecognizer, recognitionSupported, ringTone } from "./audio/speech";
 import { UtteranceRecorder } from "./audio/utterance";
@@ -37,11 +38,14 @@ export function useCall() {
   const callRef = useRef<StartResponse | null>(null);
   const greeted = useRef(false);
   const agentSpeaking = useRef(false);
+  const lastAgentText = useRef("");
+  const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bargeRef = useRef(false);
   bargeRef.current = bargeInEnabled;
 
   const cleanup = useCallback(() => {
     stopRing.current?.(); stopRing.current = null;
+    if (resumeTimer.current) { clearTimeout(resumeTimer.current); resumeTimer.current = null; }
     recognizer.current?.stop(); recognizer.current = null;
     recorder.current?.dispose(); recorder.current = null;
     stopStream(stream.current); stream.current = null;
@@ -57,6 +61,16 @@ export function useCall() {
     agentSpeaking.current = false;
     dispatch({ kind: "agentSpeaking", on: false });
     socket.current?.sendJson({ type: "barge_in" });
+  }, []);
+
+  const holdMic = useCallback(() => {
+    if (resumeTimer.current) { clearTimeout(resumeTimer.current); resumeTimer.current = null; }
+    recorder.current?.setPaused(!bargeRef.current); recognizer.current?.setPaused(!bargeRef.current);
+  }, []);
+  /** Resume listening shortly AFTER the voice ends: Chrome delivers the last echo a moment late. */
+  const releaseMicSoon = useCallback(() => {
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+    resumeTimer.current = setTimeout(() => { resumeTimer.current = null; recorder.current?.setPaused(false); recognizer.current?.setPaused(false); }, 900);
   }, []);
 
   const sendText = useCallback((text: string, source = "typed", confidence: number | null = null) => {
@@ -89,6 +103,8 @@ export function useCall() {
       if (last?.tts === "browser" && v) v.speak(last.text, last.speech_lang ?? "en-IN");
     } else if (ev.type === "transcript" && ev.entry.speaker === "agent") {
       dispatch({ kind: "retailerSpeaking", on: false });
+      lastAgentText.current = ev.entry.text;
+      if (ev.entry.tts === "browser" && !bargeRef.current) { holdMic(); }                // stop listening BEFORE the voice starts (no echo)
       if (ev.entry.speech_lang) recognizer.current?.setLang(ev.entry.speech_lang);   // follows a language switch
       if (greeted.current && ev.entry.tts === "browser" && v) v.speak(ev.entry.text, ev.entry.speech_lang ?? "en-IN");
     } else if (ev.type === "agent_audio" && v) {
@@ -96,7 +112,7 @@ export function useCall() {
     } else if (ev.type === "call_ended") {
       cleanup();
     }
-  }, [cleanup]);
+  }, [cleanup, holdMic]);
 
   const start = useCallback(async (retailerId: string, wantVoice: boolean) => {
     cleanup();
@@ -124,8 +140,8 @@ export function useCall() {
     setStartedAt(Date.now());
     dispatch({ kind: "started", call });
     voice.current = new AgentVoice();
-    voice.current.onStart = () => { agentSpeaking.current = true; dispatch({ kind: "agentSpeaking", on: true }); recorder.current?.setPaused(!bargeRef.current); recognizer.current?.setPaused(!bargeRef.current); };
-    voice.current.onEnd = () => { agentSpeaking.current = false; dispatch({ kind: "agentSpeaking", on: false }); recorder.current?.setPaused(false); recognizer.current?.setPaused(false); };
+    voice.current.onStart = () => { holdMic(); agentSpeaking.current = true; dispatch({ kind: "agentSpeaking", on: true }); recorder.current?.setPaused(!bargeRef.current); recognizer.current?.setPaused(!bargeRef.current); };
+    voice.current.onEnd = () => { agentSpeaking.current = false; dispatch({ kind: "agentSpeaking", on: false }); releaseMicSoon(); };
 
     if (mediaOk && stream.current) {
       if (call.voice_tier === "unverified") dispatch({ kind: "toast", level: "warn", text: call.note ?? "Voice is not verified for this language." });
@@ -138,7 +154,11 @@ export function useCall() {
         setInputMode("server-speech");
       } else if (recognitionSupported()) {
         recognizer.current = new BrowserRecognizer(call.speech_lang, {
-          onFinal: (t, c) => { dispatch({ kind: "retailerSpeaking", on: false }); setHeard(""); sendText(t, "browser_stt", c); },
+          onFinal: (t, c) => {
+            dispatch({ kind: "retailerSpeaking", on: false }); setHeard("");
+            const clean = stripEcho(t, lastAgentText.current);                      // the microphone may have heard the agent itself
+            if (clean) sendText(clean, "browser_stt", c);
+          },
           onInterim: (t) => setHeard(t),
           onSpeechStart,
           onError: (code) => { setMic(code === "not-allowed" || code === "service-not-allowed" ? "denied" : "unavailable"); dispatch({ kind: "toast", level: "warn", text: speechErrorText(code) }); },
@@ -153,7 +173,7 @@ export function useCall() {
 
     socket.current = new CallSocket({ url: streamUrl(call.call_id), onEvent, onStatus: (status) => dispatch({ kind: "socket", status }) });
     socket.current.connect();
-  }, [cleanup, onEvent, onSpeechStart, sendAudio, sendText]);
+  }, [cleanup, onEvent, onSpeechStart, sendAudio, sendText, holdMic, releaseMicSoon]);
 
   const end = useCallback(async () => {
     const call = callRef.current;
