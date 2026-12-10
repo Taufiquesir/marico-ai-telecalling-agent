@@ -563,7 +563,7 @@ All configuration is by environment variables. **No credential is stored in code
 | `MARICO_STT_PROVIDER` | `browser` | `browser`, `deepgram`, `whisper`, `none` |
 | `MARICO_TTS_PROVIDER` | `browser` | `browser`, `openai`, `none` |
 | `MARICO_VOICE_TIMEOUT_SECONDS` | 15 | Timeout for provider HTTP calls |
-| `MARICO_STT_MIN_CONFIDENCE` | 0.60 | Below this (if the provider reports a score) the agent asks to repeat |
+| `MARICO_STT_MIN_CONFIDENCE` | 0.50 | Below this (if the provider reports a score) the agent asks to repeat |
 | `MARICO_STT_MIN_CONFIDENCE_CONFIRMATION` | 0.80 | Stricter bar while an order awaits confirmation |
 | `MARICO_MAX_AUDIO_BYTES` | 2,000,000 | Longest accepted utterance |
 | `MARICO_MIN_AUDIO_BYTES` | 800 | Shorter recordings are treated as no speech |

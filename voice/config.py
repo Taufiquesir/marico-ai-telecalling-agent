@@ -15,7 +15,7 @@ STT_PROVIDER = os.getenv("MARICO_STT_PROVIDER", "browser")       # browser | dee
 TTS_PROVIDER = os.getenv("MARICO_TTS_PROVIDER", "browser")       # browser | openai | none
 PROVIDER_TIMEOUT_SECONDS = _f("MARICO_VOICE_TIMEOUT_SECONDS", 15)
 # Confidence gates apply ONLY when the STT provider really returns a confidence score.
-MIN_STT_CONFIDENCE = _f("MARICO_STT_MIN_CONFIDENCE", 0.60)
+MIN_STT_CONFIDENCE = _f("MARICO_STT_MIN_CONFIDENCE", 0.50)
 MIN_STT_CONFIDENCE_CONFIRMATION = _f("MARICO_STT_MIN_CONFIDENCE_CONFIRMATION", 0.80)
 MAX_AUDIO_BYTES = int(_f("MARICO_MAX_AUDIO_BYTES", 2_000_000))
 MIN_AUDIO_BYTES = int(_f("MARICO_MIN_AUDIO_BYTES", 800))          # shorter than this is treated as no speech

@@ -144,7 +144,7 @@ Pipeline per turn: microphone -> speech-to-text -> `ConversationManager.process_
 | `MARICO_STT_PROVIDER` | `browser`, `deepgram`, `whisper`, `none` | `browser` |
 | `MARICO_TTS_PROVIDER` | `browser`, `openai`, `none` | `browser` |
 | `DEEPGRAM_API_KEY`, `OPENAI_API_KEY` | provider credentials | - |
-| `MARICO_STT_MIN_CONFIDENCE` | repeat-request gate (only if a score exists) | 0.60 |
+| `MARICO_STT_MIN_CONFIDENCE` | repeat-request gate (only if a score exists) | 0.50 |
 | `MARICO_STT_MIN_CONFIDENCE_CONFIRMATION` | stricter gate while a confirmation is pending | 0.80 |
 | `MARICO_RECONNECT_GRACE_SECONDS` | how long a dropped call is kept | 45 |
 | `MARICO_MAX_AUDIO_BYTES`, `MARICO_VOICE_TIMEOUT_SECONDS`, `MARICO_ALLOWED_ORIGINS` | limits, provider timeout, WebSocket origins | 2 MB, 15 s, localhost |
@@ -161,7 +161,7 @@ Pipeline per turn: microphone -> speech-to-text -> `ConversationManager.process_
 
 ## Speech-quality rules (implemented in `api/calls.py`)
 - Confidence is used **only if the provider returns one**. Whisper and typed text have none; the UI shows "confidence n/a". A browser-supplied value of 0 is treated as unknown.
-- Below 0.60 (0.80 while the order is awaiting confirmation) the utterance is shown in the transcript, marked rejected, **not sent to the agent**, and the agent asks the retailer to repeat (a fixed line, no model call). After three misses the UI suggests typing.
+- Below 0.50 (0.80 while the order is awaiting confirmation) the utterance is shown in the transcript, marked rejected, **not sent to the agent**, and the agent asks the retailer to repeat (a fixed line, no model call). After three misses the UI suggests typing.
 - Empty transcripts, too-short audio and oversized audio never reach the agent.
 - SKU and quantity are never guessed: the Phase 2 rules still apply (quantity must be quoted from the retailer's words, ambiguous products return a candidate list).
 - A confident but ambiguous phrase ("theek hai") is still not a confirmation, because the Phase 2 consent classifier decides, not the speech layer.
