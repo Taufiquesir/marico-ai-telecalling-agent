@@ -10,3 +10,11 @@ not_for_submission/
 MAIL.docx
 Marico_Challenge_Explained.pdf
 frontend/dist/.vite/
+
+# Editor / office temporary files
+.~lock.*
+*.tsbuildinfo
+~$*
+*.swp
+*.tmp
+.DS_Store
