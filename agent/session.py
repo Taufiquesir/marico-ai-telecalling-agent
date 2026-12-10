@@ -8,6 +8,7 @@ from typing import Any
 from agent.event_log import EventLog
 from agent.safety import ConsentSignal
 from agent.state_machine import State, StateMachine
+from config.settings import AGENT_IDENTITY_MAX_ATTEMPTS
 
 
 @dataclass
@@ -47,6 +48,11 @@ class Session:
     closed: bool = False
     call_ended: bool = False
     lock: threading.RLock = field(default_factory=threading.RLock, repr=False)
+
+    @property
+    def identity_locked(self) -> bool:
+        """True once the allowed number of failed name checks is used up (no more guessing; offer a human / callback)."""
+        return not self.verified and self.identity_attempts >= AGENT_IDENTITY_MAX_ATTEMPTS
 
     @property
     def state(self) -> State:

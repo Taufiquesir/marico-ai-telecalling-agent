@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 
 from config.settings import AGENT_MAX_MESSAGE_CHARS
@@ -80,6 +81,31 @@ def detect_dnc(text: str) -> bool:
     """True when the retailer clearly asks never to be called again."""
     low = (text or "").lower().replace("’", "'")
     return any(p.search(low) for p in _DNC_PATTERNS)
+
+
+_WRONG_PERSON_PATTERNS = [re.compile(p) for p in (
+    # English / Hinglish (Roman)
+    r"\b(wrong|rong|wrng)\s*(number|no|nambar|nmbr)\b", r"\b(galat|ghalat|galt)\s*(number|nambar|no|jagah|jagha|jagah par)\b",
+    r"\bnumber\s*(galat|ghalat|wrong)\b", r"\byou\s*(have\s*)?(dialled|dialed|called)\s*(the\s*)?wrong\b",
+    r"\bnot\s*(the|this)\s*(shop|store|owner|shopkeeper|retailer|person|number)\b", r"\bi\s*(am|m)\s*not\s*(the\s*)?(owner|shopkeeper|retailer)\b",
+    r"\b(main|mai|mein|me)\s*(wo|woh|vo|voh|wahi|vahi)\s*(nahi|nahin|nhi)\b", r"\b(yahan|yaha|yahaan|idhar)\s*(koi\s*)?.{0,30}\b(nahi|nahin|nhi)\s*(rehta|rahta|hai|hain)\b",
+    r"\bis\s*naam\s*(ka|ki|ke)\s*(koi|dukan|shop|store)\s*.{0,15}\b(nahi|nahin|nhi)\b", r"\bkoi\s*.{0,25}\b(nahi|nahin|nhi)\s*(rehta|rahta|yahan|yaha)\b",
+    # Devanagari
+    r"(गलत|ग़लत|रॉन्ग|रोंग|रोन्ग)\s*(नंबर|नम्बर|नबर|जगह)", r"(नंबर|नम्बर)\s*(गलत|ग़लत)",
+    r"(मैं|मै|में|हम)\s*(वो|वह|वोह)\s*(नहीं|नही)", r"(आपने|आपका)\s*(गलत|ग़लत)", r"(इस|इस\s*नाम\s*का|यहां|यहाँ|यहा)\s*.{0,25}(कोई|कोइ)\s*.{0,25}(नहीं|नही)\s*(रहता|है|हैं)",
+    r"(मैं|मै|में)\s*(दुकान\s*का\s*)?(दुकान|मालिक|दुकानदार|रिटेलर)\s*(नहीं|नही)",
+    r"\b(main|mai|mein)\s*(dukan\s*ka\s*)?(malik|dukandar|dukaan)\s*(nahi|nahin|nhi)\b",
+)]
+
+
+def detect_wrong_person(text: str) -> bool:
+    """True only when the person CLEARLY says this is a wrong number / not the shop or owner.
+
+    A name that merely fails to match (or was misheard) is not enough: only an explicit statement by the person
+    counts. The language model's say-so is never trusted for this.
+    """
+    low = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", (text or "")).replace("’", "'").casefold()).strip()
+    return any(p.search(low) for p in _WRONG_PERSON_PATTERNS)
 
 
 def sanitize_retailer_text(text: str) -> str:

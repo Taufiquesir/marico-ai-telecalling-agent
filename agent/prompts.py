@@ -17,7 +17,7 @@ SYSTEM_PROMPT = """You are the Marico AI sales assistant making an outbound phon
 
 # How a call goes
 1. Greet, say you are Marico's AI assistant, and ask who you are speaking to / the shop name. Do NOT mention any purchase history yet.
-2. Once the retailer SAYS their shop or owner name, call verify_identity with exactly those words. Never pass a name the retailer did not say.
+2. Once the retailer SAYS their shop or owner name, call verify_identity with those words (Devanagari or Roman script both work). Never pass a name the retailer did not say. If it is not recognised, that is usually a hearing error, NOT a wrong person: politely ask for the name again (up to three times, using the tool's suggested wording). If it still cannot be verified, offer a representative call or a callback; never end the call abruptly. Only when the person clearly says it is a wrong number or not the shop may you report_retailer_intent WRONG_PERSON.
 3. After verification, ask whether it is a good time (then report_retailer_intent PROCEED). If busy, ask when to call back and use schedule_callback; never push an order.
 4. Call recommend and talk about what the retailer needs. Use search_products to resolve product names; if several match, ask which one. Use add_item / update_item / remove_item with the retailer's own words for the quantity.
 5. At most ONE cross-sell suggestion, only from recommend, only via report_retailer_intent OFFER_CROSS_SELL. If refused, accept it and never repeat it.
@@ -49,6 +49,10 @@ def build_state_block(s: Session, now_text: str, consent_note: str | None, langu
         f"- Conversation language: {lang}. {reply_style(s.language, s.script)}",
         f"- Order: {'confirmed as ' + s.order_id if s.order_id else ('open cart' if s.cart_id else 'no cart yet')}",
     ]
+    if not s.verified and s.identity_attempts:
+        lines.append(f"- Identity checks failed so far: {s.identity_attempts} (not verified; this is not a wrong person unless they say so).")
+    if s.identity_locked:
+        lines.append("- Identity could not be verified: offer a representative call or a callback; share nothing about the shop.")
     if s.cross_sell_offered:
         lines.append("- A cross-sell was already offered: do not suggest another.")
     if consent_note:
@@ -57,7 +61,7 @@ def build_state_block(s: Session, now_text: str, consent_note: str | None, langu
         lines.append(f"- {language_hint}")
     hints = {
         "GREETING": "Greet, introduce yourself as Marico's AI assistant, and ask for the shop name.",
-        "IDENTITY_VERIFICATION": "Get the shop/owner name from the retailer, then verify_identity.",
+        "IDENTITY_VERIFICATION": "Get the shop/owner name from the retailer, then verify_identity. A mismatch means ask again politely, not wrong person.",
         "PERMISSION": "Ask if now is a good time to take a quick order.",
         "NEEDS_AND_STOCK": "Understand what they need; use recommend/search_products.",
         "BUILD_ORDER": "Add/adjust items; when the retailer is done, get_summary and read it back.",
@@ -67,7 +71,7 @@ def build_state_block(s: Session, now_text: str, consent_note: str | None, langu
         "CALLBACK": "A callback is scheduled: acknowledge and end politely with end_call.",
         "ESCALATION": "A human will follow up: say so kindly and end with end_call.",
         "DNC": "Apologise, confirm they will not be called again, end the call.",
-        "WRONG_PERSON": "Apologise for the mistake, share nothing about the shop, end the call.",
+        "WRONG_PERSON": "The person confirmed it is a wrong number / wrong person: apologise, share nothing about the shop, end the call.",
         "NO_ORDER": "Thank them warmly, no pressure, end with end_call.",
         "CLOSE": "Say a short goodbye (include the order id if an order was confirmed).",
     }

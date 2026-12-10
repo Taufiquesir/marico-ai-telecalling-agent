@@ -66,17 +66,24 @@ def test_04_language_switch_preserves_cart_state_identity(engine):
 
 
 # 5-6 ----------------------------------------------------------------- identity
-def test_05_wrong_identity_ends_without_disclosure(engine):
+def test_05_wrong_identity_never_discloses_and_does_not_end_the_call(engine):
     mgr, llm, sid = new_call(engine)
     llm.reply(use(("verify_identity", {"stated_name": "Gupta Stores"})), say("Ek baar phir shop ka naam bataiye ji?"))
     r1 = mgr.process_retailer_message(sid, "Main Gupta Stores se bol raha hoon")
     assert not mgr.get_session(sid).verified and r1.state == "IDENTITY_VERIFICATION"
-    llm.reply(use(("verify_identity", {"stated_name": "Gupta Stores"})), say("Maaf kijiye ji, galat number lag gaya. Dhanyavaad."))
+    llm.reply(use(("verify_identity", {"stated_name": "Gupta Stores"})), say("Kripya naam ek baar aur bataiye ji."))
     r2 = mgr.process_retailer_message(sid, "Gupta Stores, bola na")
-    assert r2.state in ("CLOSE", "WRONG_PERSON") and r2.closed
+    assert r2.state == "IDENTITY_VERIFICATION" and not r2.closed          # a mismatch alone never ends the call
     blob = json.dumps([m for q in llm.requests for m in q["messages"]], ensure_ascii=False)
     assert "Modern Kirana" not in blob and "R002" not in blob            # nothing about the real shop leaked
     assert "purchase_history" not in blob and "Order_Date" not in blob
+
+
+def test_05b_explicit_wrong_number_ends_the_call(engine):
+    mgr, llm, sid = new_call(engine)
+    llm.reply(use(("report_retailer_intent", {"intent": "WRONG_PERSON"})), say("Maaf kijiye ji, galat number lag gaya. Dhanyavaad."))
+    r = mgr.process_retailer_message(sid, "Sorry ji, yeh wrong number hai")
+    assert r.state in ("CLOSE", "WRONG_PERSON") and r.closed
     assert scalar(engine, "SELECT outcome FROM calls") == "WRONG_PERSON"
 
 

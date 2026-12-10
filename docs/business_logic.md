@@ -6,7 +6,7 @@ Rules marked **ASSUMPTION** or **PROVISIONAL** are not stated in the workbook or
 ## 1. Retailer service (`engine/retailer_service.py`)
 - Retailer IDs match **exactly** (`r002`, ` R002`, `R002 ` are unknown).
 - Before identity verification the context holds only: ID, registered name, language, DNC status. Profile, distributor, preferences and purchase history are returned only for an **open call** of that retailer that has been verified.
-- `verify_identity`: stated name is tokenised; honorifics (ji, sir...) and generic business words (traders, store...) are ignored; at least one distinctive word must remain and **every** one must appear in the registered name. No fuzzy matching (a misheard name fails safe). Unknown ID and wrong name give the same neutral message.
+- `verify_identity`: stated name is tokenised; honorifics (ji, sir...) and generic business words (traders, store...) are ignored; at least one distinctive word must remain and **every** one must match a word of the registered name (or a configured alias). Matching is script-aware: Devanagari and Latin are compared through a phonetic key (so मॉडर्न = Modern, गुप्ता = Gupta), with Unicode/punctuation normalisation and a one-edit tolerance on long Latin words (Modren, Kirna). Results are MATCH, PARTIAL (some words match) or MISMATCH; only MATCH verifies. A mismatch never means wrong person: see the identity retry rules in `docs/edge_cases.md` row 4. Unknown ID and wrong name give the same neutral message.
 - Effective DNC = workbook `Do_Not_Call_Flag = 'Yes'` **or** a row in `dnc_registry`. The registry exists because a workbook re-import would overwrite an opt-out saved in the imported table.
 
 ## 2. Product search (`engine/product_service.py`)

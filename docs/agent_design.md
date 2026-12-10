@@ -194,7 +194,7 @@ cd frontend && npm install && npm run build && cd ..
 ```
 
 ### Final Phase 3 verification (re-run after the last edits)
-- Mocked (pytest): 378 passed, including `test_demo_path_r003_text_call_to_saved_summary` (R003, Hindi, text call through REST + WebSocket to a saved summary).
+- Mocked (pytest): 458 passed, including `test_demo_path_r003_text_call_to_saved_summary` (R003, Hindi, text call through REST + WebSocket to a saved summary).
 - Real headless Chrome: `scripts/e2e_browser_smoke.py text` and `voice` pass. They drive retailer R002 (Modern Kirana Store), with a scripted model. The voice run uses Chrome's fake microphone tone and a mock STT.
 - Frontend: vitest 20 passed, `tsc -b` clean, `npm run build` OK.
 - Live model: Gemini smoke test passed (text, Hindi). Live Claude API, Deepgram/Whisper/OpenAI TTS, real human speech, real speaker output: NOT tested.

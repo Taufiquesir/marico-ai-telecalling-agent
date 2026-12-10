@@ -8,7 +8,7 @@ Status: **Handled** (implemented and tested) or **Pending** (known, deliberately
 | 1 | Unknown retailer ID | `found=False`, no data; verify/start_call/create_cart/recommend refuse | test_unknown_retailer_* |
 | 2 | ID with wrong case/space | Treated as unknown (exact match) | test_retailer_ids_match_exactly |
 | 3 | History requested before verification | Not returned; also not with an unverified call | test_purchase_history_hidden_* |
-| 4 | Wrong person on the phone (CS15) | `NAME_MISMATCH`, neutral message, nothing unlocked | test_wrong_identity_* |
+| 4 | Name not recognised, misheard by speech-to-text, or wrong person (CS15) | A mismatch is never treated as wrong person. Up to 3 polite clarification attempts (Hindi/Hinglish/English), then the identity is locked and the agent offers a human representative or a callback instead of ending. Only an explicit statement ("wrong number", "गलत नंबर", "I am not the owner") ends the call, decided by Python on the person's own words. Nothing is unlocked until the name matches | tests/test_identity_verification.py |
 | 5 | Verifying with another retailer's call | `CALL_MISMATCH` | test_verification_cannot_be_borrowed_* |
 | 6 | DNC in workbook | Not callable; no call/cart/callback/recommendation | test_dnc_* |
 | 7 | DNC requested during the call (CS16) | Registry row, callbacks cancelled, confirmation refused; survives workbook re-import | test_live_dnc_survives_*, test_dnc_requested_mid_call_* |

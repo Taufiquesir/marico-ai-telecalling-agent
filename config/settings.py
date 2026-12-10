@@ -122,4 +122,4 @@ AGENT_MAX_TOOL_ITERATIONS: int = 8          # model<->tool round trips per retai
 AGENT_MAX_MESSAGE_CHARS: int = 600          # longer retailer messages are truncated
 AGENT_CALLBACK_MAX_DAYS: int = 30           # callbacks further out than this are rejected
 AGENT_QUANTITY_LOOKBACK_MESSAGES: int = 6   # quantity_text must be quoted from the last N retailer messages
-AGENT_IDENTITY_MAX_ATTEMPTS: int = 2        # failed name checks before the call is treated as a wrong person
+AGENT_IDENTITY_MAX_ATTEMPTS: int = 3        # failed name checks allowed; then offer a human or a callback (never auto wrong-person)

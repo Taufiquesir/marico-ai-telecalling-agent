@@ -15,6 +15,11 @@ GENERIC_BUSINESS_TOKENS: frozenset[str] = frozenset(
      "daily", "needs", "mart", "mini", "enterprises", "enterprise", "agency", "agencies", "and",
      "shop", "super", "supermarket", "depot", "centre", "center", "house", "the"})
 
+# Optional extra registered names per retailer ID (for example a Hindi trade name that is not a transliteration of the
+# Latin name). Devanagari/Latin spellings of the registered name are already handled by engine/identity_matching.py.
+# ASSUMPTION: empty by default; add entries only from a trusted source.
+RETAILER_NAME_ALIASES: dict[str, tuple[str, ...]] = {}
+
 # ---------------------------------------------------------------- products (ASSUMPTION: language aliases)
 BRAND_ALIASES: dict[str, tuple[str, ...]] = {
     "Parachute": ("parachute",), "Saffola": ("saffola",), "Livon": ("livon",),

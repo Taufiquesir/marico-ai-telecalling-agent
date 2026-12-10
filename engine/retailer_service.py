@@ -1,18 +1,17 @@
 """Module 1 - Retailer service: context lookup, DNC status and identity verification."""
 from __future__ import annotations
 
-import re
-import unicodedata
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from typing import Any
 
 from sqlalchemy import Connection, Engine, text
 
-from config.business_rules import GENERIC_BUSINESS_TOKENS, HONORIFIC_TOKENS
+from config.business_rules import RETAILER_NAME_ALIASES
 from config.settings import DNC_YES
 from engine.clock import fmt_ts, utc_now
 from engine.db import connection_scope, write_transaction, default_engine
+from engine.identity_matching import MATCH, PARTIAL, match_name
 
 
 @dataclass(frozen=True)
@@ -48,7 +47,7 @@ class IdentityResult:
     """Outcome of verify_identity. ``verified`` is True only for status VERIFIED."""
 
     verified: bool
-    status: str  # VERIFIED | NAME_MISMATCH | UNKNOWN_RETAILER | EMPTY_NAME | CALL_MISMATCH
+    status: str  # VERIFIED | PARTIAL_MATCH | NAME_MISMATCH | UNKNOWN_RETAILER | EMPTY_NAME | CALL_MISMATCH
     retailer_id: str
     message: str
 
@@ -65,22 +64,13 @@ def is_do_not_call(conn: Connection, retailer_id: str) -> bool:
     return row[0] == DNC_YES or bool(row[1])
 
 
-def _tokens(name: str) -> list[str]:
-    folded = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().casefold()
-    return re.findall(r"[a-z0-9]+", folded)
-
-
 def names_match(stated: str, actual: str) -> bool:
-    """Deterministic, conservative name check.
+    """True only for a full MATCH (see :mod:`engine.identity_matching`): every distinctive word said must match.
 
-    Honorifics (ji, sir...) and generic business words (traders, store...) are ignored on the
-    stated side; at least one distinctive word must remain and EVERY remaining word must appear in
-    the registered name. "Sharma ji" matches "Sharma Traders"; "Gupta Traders" and "Traders" do not.
-    No fuzzy matching: a mis-heard name fails safe (the agent re-asks).
+    Honorifics (ji, sir...) and generic business words (traders, store...) are ignored; Devanagari and Latin spellings
+    and common spelling variants are accepted. "Sharma ji" matches "Sharma Traders"; "Gupta Traders" and "Traders" do not.
     """
-    actual_tokens = set(_tokens(actual))
-    meaningful = [t for t in _tokens(stated) if t not in HONORIFIC_TOKENS and t not in GENERIC_BUSINESS_TOKENS]
-    return bool(meaningful) and all(t in actual_tokens for t in meaningful)
+    return match_name(stated, actual).is_match
 
 
 def _fetch_retailer(conn: Connection, retailer_id: str) -> dict[str, Any] | None:
@@ -107,8 +97,11 @@ def verify_identity(retailer_id: str, stated_name: str, call_id: int | None = No
         retailer = _fetch_retailer(conn, retailer_id)
         if retailer is None:
             return IdentityResult(False, "UNKNOWN_RETAILER", retailer_id, "Could not verify identity.")
-        if not names_match(stated_name, retailer["Retailer_Name"]):
-            return IdentityResult(False, "NAME_MISMATCH", retailer_id, "Could not verify identity.")
+        outcome = match_name(stated_name, [retailer["Retailer_Name"], *RETAILER_NAME_ALIASES.get(retailer_id, ())])
+        if outcome.status != MATCH:
+            # PARTIAL: some words matched but not all; the caller may ask for the full name. Nothing is unlocked.
+            return IdentityResult(False, "PARTIAL_MATCH" if outcome.status == PARTIAL else "NAME_MISMATCH",
+                                  retailer_id, "Could not verify identity.")
         if call_id is not None:
             updated = conn.execute(text(
                 "UPDATE calls SET identity_verified = 1, identity_verified_at = :t "

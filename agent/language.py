@@ -158,6 +158,41 @@ def _table(idx: int, hi: str, hinglish: str, en: str) -> dict[str, str]:
     return out
 
 
+# Polite identity clarification (attempts 1..3) and the offer made when the name could not be verified.
+# Devanagari for Hindi when the retailer writes/speaks Devanagari, Roman otherwise; English fallback for all other languages.
+IDENTITY_CLARIFY: dict[str, tuple[str, str, str]] = {
+    "hi_devanagari": ("माफ़ कीजिए जी, मैं आपकी दुकान का नाम ठीक से समझ नहीं पाया। क्या आप एक बार फिर नाम बता सकते हैं?",
+                      "कोई बात नहीं जी। कृपया अपनी दुकान या अपना नाम धीरे-धीरे एक बार और बता दीजिए।",
+                      "धन्यवाद जी। आख़िरी बार, कृपया दुकान का पूरा नाम बताइए, जैसे बोर्ड पर लिखा है।"),
+    HI: ("Maaf kijiye ji, main aapki dukaan ka naam theek se samajh nahi paaya. Kya aap ek baar phir naam bata sakte hain?",
+         "Koi baat nahi ji. Kripya apni dukaan ya apna naam dheere-dheere ek baar aur bata dijiye.",
+         "Dhanyavaad ji. Aakhri baar, kripya dukaan ka poora naam bataiye, jaise board par likha hai."),
+    HINGLISH: ("Sorry ji, main aapki shop ka naam theek se samajh nahi paaya. Kya aap ek baar phir naam bata sakte hain?",
+               "Koi baat nahi ji. Please apni shop ya apna naam slowly ek baar aur bata dijiye.",
+               "Thank you ji. Last time, please shop ka poora naam bataiye, jaise board par likha hai."),
+    EN: ("Sorry, I could not catch the shop name clearly. Could you please say it once more?",
+         "No problem. Please say the shop or owner name slowly one more time.",
+         "Thank you. One last time, please tell me the full shop name as written on the board."),
+}
+IDENTITY_UNRESOLVED_OFFER: dict[str, str] = {
+    "hi_devanagari": "कोई बात नहीं जी। मैं आपकी कोई जानकारी साझा नहीं कर रहा। क्या आप चाहेंगे कि हमारा प्रतिनिधि आपसे बात करके पहचान की पुष्टि कर ले, या मैं बाद में आपको दोबारा कॉल करूँ?",
+    HI: "Koi baat nahi ji. Main aapki koi jaankari share nahi kar raha. Kya aap chahenge ki hamare representative aapse baat karke pehchaan confirm kar lein, ya main baad mein dobara call karoon?",
+    HINGLISH: "Koi baat nahi ji. Main aapki koi information share nahi kar raha. Kya aap chahenge ki hamare representative aapse baat karke verify kar lein, ya main baad mein dobara call karoon?",
+    EN: "No problem. I am not sharing any information. Would you like our representative to speak with you to verify, or shall I call back later?",
+}
+
+
+def identity_clarify_prompt(language: str, script: str, attempt: int) -> str:
+    """Deterministic polite request to repeat the shop name (attempt 1-based, capped at 3)."""
+    key = "hi_devanagari" if language == HI and script == "devanagari" else (language if language in (HI, HINGLISH) else EN)
+    return IDENTITY_CLARIFY[key][min(max(attempt, 1), 3) - 1]
+
+
+def identity_unresolved_offer(language: str, script: str) -> str:
+    key = "hi_devanagari" if language == HI and script == "devanagari" else (language if language in (HI, HINGLISH) else EN)
+    return IDENTITY_UNRESOLVED_OFFER[key]
+
+
 DNC_CLOSE: dict[str, str] = _table(
     0, "Bilkul ji, hum aapko dobara call nahi karenge. Asuvidha ke liye kshama kijiye. Dhanyavaad!",
     "Bilkul ji, hum aapko dobara call nahi karenge. Sorry for the trouble. Thank you!", _EN_DNC)

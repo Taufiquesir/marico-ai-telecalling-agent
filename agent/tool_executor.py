@@ -20,11 +20,13 @@ from typing import Any
 
 from sqlalchemy import Engine
 
-from agent.safety import classify_confirmation
+from agent import language as lang
+from agent.safety import classify_confirmation, detect_wrong_person
 from agent.session import Session
 from agent.state_machine import State
 from agent.tools import TOOLS, ToolArgumentError, validate_arguments
 from config.settings import (AGENT_CALLBACK_MAX_DAYS, AGENT_IDENTITY_MAX_ATTEMPTS, AGENT_QUANTITY_LOOKBACK_MESSAGES)
+from engine.identity_matching import name_tokens, words_match
 from engine import (inventory_service, operations, order_confirmation, order_manager, product_service,
                     quantity_parser, recommendation, retailer_service)
 from engine.clock import utc_now
@@ -168,10 +170,19 @@ class ToolExecutor:
         return Result(True, "CONTEXT", "Retailer context.", data)
 
     def _t_verify_identity(self, s: Session, a: dict[str, Any]) -> Result:
+        """Match what the retailer SAID against the registered name (Devanagari / Latin / spelling variants).
+
+        A mismatch is NOT proof of a wrong person: speech recognition often mishears shop names. Up to
+        AGENT_IDENTITY_MAX_ATTEMPTS clarification attempts are allowed; after that the call is NOT ended, a human
+        verification or a callback is offered and nothing about the shop is shared. Only an explicit statement by the
+        person ("wrong number") ends the call, through report_retailer_intent.
+        """
+        if s.identity_locked:
+            return self._identity_unresolved(s)
         stated = a["stated_name"]
-        said = _norm(" ".join(s.retailer_messages))
-        said_words = set(re.findall(r"\w+", said))
-        if not all(tok in said_words for tok in re.findall(r"\w+", stated.casefold())):
+        said_words = [w for m in s.retailer_messages for w in name_tokens(m)]
+        stated_words = name_tokens(stated)
+        if not stated_words or not all(any(words_match(w, sw) for sw in said_words) for w in stated_words):
             return Result(False, "NAME_NOT_STATED", "That name was not said by the retailer. Ask them to state their shop or owner name.")
         res = retailer_service.verify_identity(s.retailer_id, stated, s.call_id, self.engine, self._now())
         if res.verified:
@@ -179,17 +190,35 @@ class ToolExecutor:
             s.signal("IDENTITY_VERIFIED")
             return Result(True, "IDENTITY_VERIFIED", "Identity verified.")
         s.identity_attempts += 1
-        if s.identity_attempts >= AGENT_IDENTITY_MAX_ATTEMPTS:
-            s.signal("IDENTITY_FAILED_FINAL")
-            return Result(False, "IDENTITY_FAILED_FINAL", "Identity could not be verified. Politely end the call; share nothing.")
+        s.log("identity_check", status=res.status, attempt=s.identity_attempts)
+        if s.identity_locked:
+            return self._identity_unresolved(s)
         s.signal("TURN_COMPLETED")
-        return Result(False, "IDENTITY_NOT_VERIFIED", "Could not verify identity. You may ask once more for the shop name.")
+        code = "IDENTITY_PARTIAL" if res.status == "PARTIAL_MATCH" else "IDENTITY_NOT_VERIFIED"
+        say = lang.identity_clarify_prompt(s.language, s.script, s.identity_attempts)
+        return Result(False, code, (
+            f"The name could not be matched (attempt {s.identity_attempts} of {AGENT_IDENTITY_MAX_ATTEMPTS}). This is NOT a "
+            "wrong person: speech may have been misheard. Do not end the call and do not report WRONG_PERSON. Politely ask "
+            "the retailer to say the shop name once more, in this spirit: " + say), {"suggested_reply": say})
+
+    def _identity_unresolved(self, s: Session) -> Result:
+        offer = lang.identity_unresolved_offer(s.language, s.script)
+        return Result(False, "IDENTITY_UNRESOLVED", (
+            "Identity could not be verified after several attempts. Share nothing about the shop and do not end the call "
+            "abruptly. Offer the retailer either (a) a call from a representative to verify - if they accept, call "
+            "escalate_to_human with reason 'identity could not be verified by the assistant' - or (b) a callback - if they "
+            "accept, call schedule_callback. Say this in spirit: " + offer), {"suggested_reply": offer})
 
     def _t_report_retailer_intent(self, s: Session, a: dict[str, Any]) -> Result:
         intent = a["intent"]
         if intent == "WRONG_PERSON":
+            # Only the person's own explicit words end the call this way (never a name mismatch, never the model's guess).
+            if not (s.retailer_messages and detect_wrong_person(s.retailer_messages[-1])):
+                return Result(False, "WRONG_PERSON_NOT_CONFIRMED", (
+                    "The person has not clearly said that this is a wrong number or the wrong person, so the call must "
+                    "not end. Politely ask them to confirm the shop name, or whether you have the right number."))
             s.signal("WRONG_PERSON_REPORTED")
-            return Result(s.state == S.WRONG_PERSON, "WRONG_PERSON", "Noted. Apologise, share nothing, and end the call.")
+            return Result(s.state == S.WRONG_PERSON, "WRONG_PERSON", "Confirmed by the person. Apologise, share nothing, and end the call.")
         if not s.verified:
             return Result(False, "IDENTITY_NOT_VERIFIED", "Verify identity first.")
         if intent == "PROCEED":

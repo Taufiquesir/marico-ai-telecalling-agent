@@ -97,8 +97,6 @@ class StateMachine:
                 if st == S.GREETING:
                     self.transition(S.IDENTITY_VERIFICATION, "greeting skipped by verification")
                 self.transition(S.PERMISSION, signal)
-            elif signal == "IDENTITY_FAILED_FINAL" and st in (S.GREETING, S.IDENTITY_VERIFICATION, S.PERMISSION):
-                self.transition(S.WRONG_PERSON, signal)
             elif signal == "WRONG_PERSON_REPORTED" and st in (S.GREETING, S.IDENTITY_VERIFICATION, S.PERMISSION):
                 self.transition(S.WRONG_PERSON, signal)
             elif signal == "PERMISSION_GRANTED" and st == S.PERMISSION:
