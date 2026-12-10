@@ -13,7 +13,7 @@ from agent.safety import classify_confirmation
 from agent.testing import say, use
 from engine import inventory_service, order_manager
 from engine.quantity_parser import parse_quantity
-from tests.agent_helpers import NOW, add_parachute, count, new_call, proceed, read_back, tool_json, to_confirmation, verify
+from tests.agent_helpers import NOW, add_parachute, count, new_call, proceed, tool_json, to_confirmation, verify
 from tests.conftest import RETAILER, scalar, set_stock
 
 LANG_RETAILERS = {  # one retailer per preferred language, taken from the workbook (name differs per retailer)

@@ -7,7 +7,6 @@
 from __future__ import annotations
 
 import json
-import os
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -23,7 +22,6 @@ from agent.llm_client import LLMBackend, get_llm
 from api import queries
 from api.calls import CallError, CallService
 from api.schemas import CALL_ID_PATTERN, EndCallRequest, StartCallRequest
-from config.settings import LLM_API_KEY_ENV_VAR
 from engine.clock import utc_now
 from engine.db import default_engine
 from engine.ops_schema import ensure_schema

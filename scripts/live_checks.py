@@ -12,7 +12,6 @@ Reports go to not_for_submission/ (they are evidence for the author, not submiss
 from __future__ import annotations
 
 import json
-import os
 import sys
 import tempfile
 from datetime import datetime
@@ -24,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 from agent.conversation import ConversationManager  # noqa: E402
 from agent.llm_client import LLMError, LLMResponse, get_llm  # noqa: E402
 from agent.testing import ScriptedLLM, say, use  # noqa: E402
-from config.settings import LLM_API_KEY_ENV_VAR, LLM_MODEL, WORKBOOK_PATH  # noqa: E402
+from config.settings import LLM_MODEL, WORKBOOK_PATH  # noqa: E402
 from engine.db import get_engine  # noqa: E402
 from engine.ops_schema import ensure_schema  # noqa: E402
 from scripts.load_data import load_workbook_to_db  # noqa: E402

@@ -6,7 +6,6 @@ from typing import Any
 
 from agent.language import LANGUAGE_NAMES, reply_style
 from agent.session import Session
-from engine.clock import fmt_ts
 
 SYSTEM_PROMPT = """You are the Marico AI sales assistant making an outbound phone call to a General Trade retailer (a kirana / shop owner) to take a replenishment order. You are an AI, not a human. Be warm, respectful and brief.
 

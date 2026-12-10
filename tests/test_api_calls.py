@@ -7,7 +7,6 @@ from __future__ import annotations
 import asyncio
 
 import pytest
-from sqlalchemy import text
 
 from agent.llm_client import AnthropicLLM
 from api.app import create_app

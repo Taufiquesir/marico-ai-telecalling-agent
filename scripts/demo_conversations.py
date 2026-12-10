@@ -9,7 +9,6 @@ engine writing to a throw-away copy of the database. Use it to see the plumbing,
 from __future__ import annotations
 
 import json
-import shutil
 import sys
 import tempfile
 from datetime import datetime

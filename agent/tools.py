@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from config.business_rules import CALL_OUTCOMES, COMPLAINT_CATEGORIES
-from agent.state_machine import MAIN_STATES, ORDER_STATES, State
+from agent.state_machine import State
 
 S = State
 ANY_OPEN = frozenset(s for s in State if s != S.CLOSE)

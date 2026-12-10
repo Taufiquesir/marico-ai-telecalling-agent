@@ -7,8 +7,8 @@ import pytest
 from sqlalchemy import text
 
 from agent.llm_client import LLMError
-from agent.testing import ScriptedLLM, say, use
-from tests.agent_helpers import (GREET, add_parachute, count, new_call, proceed, read_back, tool_json,
+from agent.testing import say, use
+from tests.agent_helpers import (add_parachute, count, new_call, proceed, read_back, tool_json,
                                  to_confirmation, verify)
 from tests.conftest import DNC_RETAILER, OTHER_RETAILER, RETAILER, scalar, set_stock
 

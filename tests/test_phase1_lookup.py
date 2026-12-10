@@ -1,7 +1,7 @@
 """Phase 1 tests: retailer service, product search, quantity parser, inventory."""
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime
 
 import pytest
 from sqlalchemy import text

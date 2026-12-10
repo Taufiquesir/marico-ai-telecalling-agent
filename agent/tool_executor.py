@@ -27,7 +27,7 @@ from agent.tools import TOOLS, ToolArgumentError, validate_arguments
 from config.settings import (AGENT_CALLBACK_MAX_DAYS, AGENT_IDENTITY_MAX_ATTEMPTS, AGENT_QUANTITY_LOOKBACK_MESSAGES)
 from engine import (inventory_service, operations, order_confirmation, order_manager, product_service,
                     quantity_parser, recommendation, retailer_service)
-from engine.clock import fmt_ts, utc_now
+from engine.clock import utc_now
 from engine.results import Result
 
 S = State

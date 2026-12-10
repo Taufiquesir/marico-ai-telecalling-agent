@@ -10,7 +10,7 @@ from sqlalchemy import text
 from agent import language as L
 from agent.testing import say, use
 from engine import inventory_service, operations
-from tests.agent_helpers import NOW, count, new_call, to_confirmation
+from tests.agent_helpers import NOW, count, to_confirmation
 from tests.conftest import OTHER_RETAILER, RETAILER, scalar
 
 PREFIX = "CONFIRMED_ORDER_CANCELLATION | order="

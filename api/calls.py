@@ -11,7 +11,6 @@ import base64
 import logging
 import re
 import time
-import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -21,7 +20,6 @@ from sqlalchemy import Engine
 from agent.conversation import ConversationManager
 from agent.safety import sanitize_retailer_text
 from api import queries
-from engine import operations
 from engine.clock import fmt_ts, utc_now
 from voice import config
 from voice.languages import bcp47, language_name, repeat_prompt, voice_tier

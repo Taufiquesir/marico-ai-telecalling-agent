@@ -8,7 +8,7 @@ from typing import Any
 
 from sqlalchemy import Engine, text
 
-from config.business_rules import (CART_CANCELLED, CART_CONFIRMED, CART_OPEN, CURRENCY, LOW_STOCK_LABEL,
+from config.business_rules import (CART_CANCELLED, CART_CONFIRMED, CURRENCY, LOW_STOCK_LABEL,
                                    PRICING_BASIS)
 from config.settings import AS_OF_DATE
 from engine.clock import fmt_ts, utc_now
