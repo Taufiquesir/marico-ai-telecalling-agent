@@ -65,8 +65,10 @@ def _translit_devanagari(text: str) -> str:
             out.append("n")
         elif ch in _IGNORED:
             continue
+        elif "०" <= ch <= "९":
+            out.append(str(ord(ch) - ord("०")))       # Devanagari digits ("ए१" for "A1")
         elif "ऀ" <= ch <= "ॿ":
-            continue                                  # digits / other signs: ignore
+            continue                                  # other signs: ignore
         else:
             out.append(ch)
     return "".join(out)
@@ -100,7 +102,7 @@ def phonetic_key(token: str) -> str:
     """Sound-alike key: lower Latin, variants folded, doubled letters collapsed, the vowel 'a' removed."""
     s = _translit_devanagari(token) if has_devanagari(token) else token
     s = _ascii_fold(s).lower()
-    s = re.sub(r"[^a-z]", "", s)
+    s = re.sub(r"[^a-z0-9]", "", s)                   # digits are kept: "A1 Stores" is a real registered name
     for old, new in _DIGRAPHS:
         s = s.replace(old, new)
     s = re.sub(r"(.)\1+", r"\1", s)

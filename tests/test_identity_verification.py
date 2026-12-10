@@ -82,7 +82,8 @@ def test_explicit_wrong_person_statements_are_recognised(text):
 
 @pytest.mark.parametrize("text", [
     "नेटवर्क कम्पनी", "Modern Kirana Store", "haan bataiye", "abhi time nahi hai", "मैं ठीक हूं", "kaun bol raha hai",
-    "कौन बोल रहा है", "gupta store hai", "wo stock nahi hai", "नहीं", "no"])
+    "कौन बोल रहा है", "gupta store hai", "wo stock nahi hai", "नहीं", "no",
+    "yahan stock nahi hai", "yahan Parachute nahi hai", "यहां कोई स्टॉक नहीं है", "main wo nahi lunga", "मैं वो नहीं लूंगा", "मैं वो नहीं चाहता"])
 def test_misheard_names_and_ordinary_refusals_are_not_wrong_person(text):
     assert not detect_wrong_person(text)
 
@@ -222,3 +223,19 @@ def test_dnc_still_blocks_the_call_before_any_identity_check(engine):
     from tests.conftest import DNC_RETAILER
     mgr = ConversationManager(engine, ScriptedLLM([say("hi")]), clock=clock)
     assert not mgr.start_conversation(DNC_RETAILER)["ok"]
+
+
+# ------------------------------------------------------------------ regression: every real dataset name must verify
+def test_every_registered_dataset_name_verifies_itself_in_latin_and_upper_case(engine):
+    from sqlalchemy import text
+    with engine.connect() as c:
+        names = {r[0] for r in c.execute(text("SELECT Retailer_Name FROM retailer_master"))}
+    assert len(names) > 40 and any(n.startswith("A1 ") for n in names)       # includes the digit-bearing "A1 ..." names
+    bad = [n for n in names for v in (n, n.upper(), n.lower()) if match_name(v, n).status != MATCH]
+    assert not bad, bad
+
+
+@pytest.mark.parametrize("stated", ["A1 Stores", "a1 stores", "A 1 Stores", "A1"])
+def test_digit_bearing_names_match_and_wrong_digits_do_not(stated):
+    assert match_name(stated, "A1 Stores").status == MATCH
+    assert match_name("A2 Stores", "A1 Stores").status != MATCH

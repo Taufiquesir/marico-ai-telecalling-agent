@@ -88,11 +88,11 @@ _WRONG_PERSON_PATTERNS = [re.compile(p) for p in (
     r"\b(wrong|rong|wrng)\s*(number|no|nambar|nmbr)\b", r"\b(galat|ghalat|galt)\s*(number|nambar|no|jagah|jagha|jagah par)\b",
     r"\bnumber\s*(galat|ghalat|wrong)\b", r"\byou\s*(have\s*)?(dialled|dialed|called)\s*(the\s*)?wrong\b",
     r"\bnot\s*(the|this)\s*(shop|store|owner|shopkeeper|retailer|person|number)\b", r"\bi\s*(am|m)\s*not\s*(the\s*)?(owner|shopkeeper|retailer)\b",
-    r"\b(main|mai|mein|me)\s*(wo|woh|vo|voh|wahi|vahi)\s*(nahi|nahin|nhi)\b", r"\b(yahan|yaha|yahaan|idhar)\s*(koi\s*)?.{0,30}\b(nahi|nahin|nhi)\s*(rehta|rahta|hai|hain)\b",
+    r"\b(main|mai|mein|me)\s*(wo|woh|vo|voh|wahi|vahi)\s*(nahi|nahin|nhi)\s*(hoon|hun|hu|hoo|hu)\b", r"\b(yahan|yaha|yahaan|idhar)\s*(koi\s*)?.{0,30}\b(nahi|nahin|nhi)\s*(rehta|rahta|rehti|rahti)\b",
     r"\bis\s*naam\s*(ka|ki|ke)\s*(koi|dukan|shop|store)\s*.{0,15}\b(nahi|nahin|nhi)\b", r"\bkoi\s*.{0,25}\b(nahi|nahin|nhi)\s*(rehta|rahta|yahan|yaha)\b",
     # Devanagari
     r"(गलत|ग़लत|रॉन्ग|रोंग|रोन्ग)\s*(नंबर|नम्बर|नबर|जगह)", r"(नंबर|नम्बर)\s*(गलत|ग़लत)",
-    r"(मैं|मै|में|हम)\s*(वो|वह|वोह)\s*(नहीं|नही)", r"(आपने|आपका)\s*(गलत|ग़लत)", r"(इस|इस\s*नाम\s*का|यहां|यहाँ|यहा)\s*.{0,25}(कोई|कोइ)\s*.{0,25}(नहीं|नही)\s*(रहता|है|हैं)",
+    r"(मैं|मै|में|हम)\s*(वो|वह|वोह)\s*(नहीं|नही)\s*(हूं|हूँ|हु|हैं|हूँ)", r"(आपने|आपका)\s*(गलत|ग़लत)", r"(इस\s*नाम\s*का|यहां|यहाँ|यहा)\s*.{0,25}(कोई|कोइ)\s*.{0,25}(नहीं|नही)\s*(रहता|रहती)",
     r"(मैं|मै|में)\s*(दुकान\s*का\s*)?(दुकान|मालिक|दुकानदार|रिटेलर)\s*(नहीं|नही)",
     r"\b(main|mai|mein)\s*(dukan\s*ka\s*)?(malik|dukandar|dukaan)\s*(nahi|nahin|nhi)\b",
 )]
