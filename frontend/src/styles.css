@@ -45,3 +45,5 @@ tfoot td { font-weight:700; border-top:2px solid var(--line); }
 .overlay { position:fixed; inset:0; background:rgba(15,23,34,.55); display:grid; place-items:center; z-index:30; } .dialog { background:#fff; padding:20px; border-radius:12px; width:min(520px, 92vw); }
 @media (max-width: 1150px) { .grid { grid-template-columns: 1fr 1fr; } .col.wide { order:-1; grid-column:1 / -1; } .card.tall { height:520px; } }
 @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+
+.hint { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #ddefea; color: #0b3d3a; font-size: 14px; }

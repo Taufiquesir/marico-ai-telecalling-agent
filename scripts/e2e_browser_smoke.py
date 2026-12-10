@@ -132,7 +132,7 @@ def main(mode: str) -> int:
 
             cdp("Page.enable"); cdp("Runtime.enable"); cdp("Page.navigate", url=f"http://127.0.0.1:{PORT}/")
             results["retailer list rendered"] = wait("document.querySelectorAll('.picker .row').length > 5")
-            if mode == "voice":
+            if mode == "text":                      # voice mode is on by default in the console
                 js("document.querySelector('.check input').click()")
             click("Start call")
             results["call goes live after simulated ringing"] = wait("document.querySelector('.status.active')!==null")

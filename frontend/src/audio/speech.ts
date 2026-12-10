@@ -17,6 +17,7 @@ export function recognitionSupported(): boolean {
 export interface BrowserRecognizerHandlers {
   onFinal: (text: string, confidence: number | null) => void;
   onSpeechStart?: () => void;
+  onInterim?: (text: string) => void;
   onError?: (code: string) => void;
 }
 
@@ -34,12 +35,12 @@ export class BrowserRecognizer {
     if (!Ctor) return false;
     this.wanted = true;
     const rec = new Ctor();
-    rec.lang = this.lang; rec.continuous = true; rec.interimResults = false; rec.maxAlternatives = 1;
+    rec.lang = this.lang; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
     rec.onspeechstart = () => this.h.onSpeechStart?.();
     rec.onresult = (e) => {
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i];
-        if (!r.isFinal) continue;
+        if (!r.isFinal) { if (!this.paused) this.h.onInterim?.(r[0].transcript.trim()); continue; }
         const text = r[0].transcript.trim();
         const c = r[0].confidence;
         if (text && !this.paused) this.h.onFinal(text, c > 0 && c <= 1 ? c : null);
@@ -67,6 +68,8 @@ export class AgentVoice {
   private ctx: AudioContext | null = null;
   private source: AudioBufferSourceNode | null = null;
   private token = 0;
+  private current: SpeechSynthesisUtterance | null = null;   // keep a reference: Chrome can drop 'onend' for collected utterances
+  private watchdog: ReturnType<typeof setTimeout> | null = null;
   onStart?: () => void;
   onEnd?: () => void;
 
@@ -79,8 +82,13 @@ export class AgentVoice {
     u.lang = lang;
     const v = speechSynthesis.getVoices().find((x) => x.lang === lang) ?? speechSynthesis.getVoices().find((x) => x.lang.startsWith(lang.slice(0, 2)));
     if (v) u.voice = v;
+    this.current = u;
+    const finish = () => { if (this.token !== my) return; this.clearWatchdog(); if (this.current === u) this.current = null; this.onEnd?.(); };
     u.onstart = () => this.token === my && this.onStart?.();
-    u.onend = u.onerror = () => this.token === my && this.onEnd?.();
+    u.onend = u.onerror = finish;
+    // If the browser never reports the end of speech, resume listening anyway.
+    this.clearWatchdog();
+    this.watchdog = setTimeout(finish, Math.max(4000, text.length * 110) + 2000);
     speechSynthesis.speak(u);
   }
 
@@ -102,8 +110,11 @@ export class AgentVoice {
   }
 
   /** Immediately silence the agent (barge-in, call end). */
+  private clearWatchdog(): void { if (this.watchdog) { clearTimeout(this.watchdog); this.watchdog = null; } }
+
   stop(): void {
     this.token++;
+    this.clearWatchdog();
     if ("speechSynthesis" in window) speechSynthesis.cancel();
     if (this.source) { this.source.onended = null; try { this.source.stop(); } catch { /* not started */ } this.source = null; }
   }

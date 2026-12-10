@@ -11,6 +11,13 @@ const RING_MS = 2500;
 const CHUNK = 32 * 1024;
 const uid = (): string => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
 
+function speechErrorText(code: string): string {
+  if (code === "not-allowed" || code === "service-not-allowed") return "The browser blocked speech recognition. Allow the microphone for this site, then start the call again. You can type meanwhile.";
+  if (code === "network") return "Speech recognition could not reach its online service (needs Chrome or Edge and an internet connection). You can type instead.";
+  if (code === "audio-capture") return "No working microphone was found. Check your input device. You can type instead.";
+  return `Speech recognition error: ${code}. You can type instead.`;
+}
+
 export type MicStatus = "off" | "listening" | "denied" | "unavailable" | "paused";
 
 export function useCall() {
@@ -19,6 +26,7 @@ export function useCall() {
   const [inputMode, setInputMode] = useState<"text" | "browser-speech" | "server-speech">("text");
   const [bargeInEnabled, setBargeInEnabled] = useState(false);
   const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [heard, setHeard] = useState("");                                   // live caption of what the microphone is hearing
 
   const socket = useRef<CallSocket | null>(null);
   const voice = useRef<AgentVoice | null>(null);
@@ -130,9 +138,10 @@ export function useCall() {
         setInputMode("server-speech");
       } else if (recognitionSupported()) {
         recognizer.current = new BrowserRecognizer(call.speech_lang, {
-          onFinal: (t, c) => { dispatch({ kind: "retailerSpeaking", on: false }); sendText(t, "browser_stt", c); },
+          onFinal: (t, c) => { dispatch({ kind: "retailerSpeaking", on: false }); setHeard(""); sendText(t, "browser_stt", c); },
+          onInterim: (t) => setHeard(t),
           onSpeechStart,
-          onError: (code) => dispatch({ kind: "toast", level: "warn", text: `Speech recognition error: ${code}. You can type instead.` }),
+          onError: (code) => { setMic(code === "not-allowed" || code === "service-not-allowed" ? "denied" : "unavailable"); dispatch({ kind: "toast", level: "warn", text: speechErrorText(code) }); },
         });
         recognizer.current.start();
         setInputMode("browser-speech");
@@ -155,5 +164,5 @@ export function useCall() {
 
   const reset = useCallback(() => { cleanup(); callRef.current = null; setStartedAt(null); dispatch({ kind: "reset" }); }, [cleanup]);
 
-  return { state, mic, inputMode, bargeInEnabled, setBargeInEnabled, startedAt, start, end, sendText, interrupt, reset, dismissToast: (id: number) => dispatch({ kind: "dismissToast", id }) };
+  return { state, mic, heard, inputMode, bargeInEnabled, setBargeInEnabled, startedAt, start, end, sendText, interrupt, reset, dismissToast: (id: number) => dispatch({ kind: "dismissToast", id }) };
 }

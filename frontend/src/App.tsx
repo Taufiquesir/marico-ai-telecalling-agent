@@ -10,7 +10,7 @@ export default function App() {
   const { state } = call;
   const [retailers, setRetailers] = useState<Retailer[]>([]);
   const [selected, setSelected] = useState("R002");
-  const [wantVoice, setWantVoice] = useState(false);
+  const [wantVoice, setWantVoice] = useState(true);
   const [health, setHealth] = useState<{ llm_configured: boolean } | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -31,11 +31,11 @@ export default function App() {
         <span className="tag">{state.call ? `Call ${state.call.call_id.slice(0, 8)}` : "No active call"}</span>
       </header>
       {loadError && <p className="banner error">{loadError}</p>}
-      {health && !health.llm_configured && <p className="banner error">ANTHROPIC_API_KEY is not set on the server: calls cannot start.</p>}
+      {health && !health.llm_configured && <p className="banner error">The language model is not configured on the server (set the provider's API key, and MARICO_LLM_MODEL for non-Anthropic providers): calls cannot start.</p>}
       <main className="grid">
         <div className="col">
           <RetailerPicker retailers={retailers} selected={selected} onSelect={setSelected} disabled={inCall} />
-          <CallControls state={state} mic={call.mic} inputMode={call.inputMode} startedAt={call.startedAt} wantVoice={wantVoice} setWantVoice={setWantVoice}
+          <CallControls state={state} mic={call.mic} heard={call.heard} inputMode={call.inputMode} startedAt={call.startedAt} wantVoice={wantVoice} setWantVoice={setWantVoice}
             bargeIn={call.bargeInEnabled} setBargeIn={call.setBargeInEnabled} canStart={Boolean(sel && !sel.do_not_call)}
             onStart={() => void call.start(selected, wantVoice)} onEnd={() => void call.end()} onInterrupt={call.interrupt} />
         </div>

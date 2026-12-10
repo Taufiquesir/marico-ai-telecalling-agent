@@ -43,7 +43,7 @@ const PHASE_LABEL: Record<CallState["phase"], string> = {
 };
 
 export function CallControls(props: {
-  state: CallState; mic: MicStatus; inputMode: string; startedAt: number | null; wantVoice: boolean; setWantVoice: (v: boolean) => void;
+  state: CallState; mic: MicStatus; heard?: string; inputMode: string; startedAt: number | null; wantVoice: boolean; setWantVoice: (v: boolean) => void;
   bargeIn: boolean; setBargeIn: (v: boolean) => void; canStart: boolean; onStart: () => void; onEnd: () => void; onInterrupt: () => void;
 }) {
   const { state } = props;
@@ -67,6 +67,7 @@ export function CallControls(props: {
         <span className={`ind ${state.agentSpeaking ? "on" : ""}`}>Agent speaking</span>
         <span className={`ind ${state.thinking ? "on" : ""}`}>Agent thinking</span>
       </div>
+      {props.mic === "listening" && props.inputMode !== "text" && <p className="hint" role="status">{props.heard ? `Hearing: ${props.heard}` : "Listening... just speak, no typing needed."}</p>}
       {props.mic === "listening" && <div className="meter" aria-hidden><div style={{ width: `${Math.min(100, state.micLevel * 600)}%` }} /></div>}
       {!live && state.phase !== "ringing" && (
         <>

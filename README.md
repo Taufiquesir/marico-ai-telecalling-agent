@@ -626,7 +626,7 @@ What to expect with free models:
 Prerequisites: server running with a configured model; Chrome.
 
 1. Open `http://127.0.0.1:8000`. The retailer table shows ID, name, language, distributor and DNC flag. `R001` is a do-not-call retailer and cannot be started.
-2. Select **R003** (Hindi). Choose **text** mode (or voice after a microphone check) and click **Start**. The ringing state shows, then the agent greets in Hindi and the transcript begins.
+2. Select **R003** (Hindi). **Use microphone (voice mode)** is ticked by default; untick it for typing only. Click **Start**, allow the microphone when Chrome asks, and just speak: no typing is needed. The panel shows what the microphone is hearing. If the microphone or speech recognition is blocked, the console says why and continues in text mode. The ringing state shows, then the agent greets in Hindi and the transcript begins.
 3. Verify identity: reply with the retailer's business name (for example `Friends Provisions`). Say you can talk.
 4. Ask for a product, for example `Parachute 500 ml das chahiye`. The cart panel shows SKU, pack, quantity, billing price, line total and stock; the tool log shows `search_products` then `add_item`.
 5. Try something the rules forbid, for example a quantity above stock. The agent refuses, the cart is unchanged and the shortfall is recorded.
