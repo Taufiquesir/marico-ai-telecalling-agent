@@ -139,7 +139,7 @@ def create_app(engine: Engine | None = None, llm: LLMBackend | None = None, stt:
                 elif kind == "end":
                     service.spawn(rec, service.end(rec.call_id, "OTHER", "ended_by_client"))
                 else:
-                    await service._send(rec, {"type": "error", "code": "unknown_message", "recoverable": True, "message": f"Unknown message type"})
+                    await service._send(rec, {"type": "error", "code": "unknown_message", "recoverable": True, "message": "Unknown message type"})
         except WebSocketDisconnect:
             pass
         finally:
