@@ -51,9 +51,15 @@ def to_openai_messages(system: list[dict[str, Any]], messages: list[dict[str, An
             continue
         if m["role"] == "assistant":
             text = "".join(b.get("text", "") for b in content if b.get("type") == "text")
-            calls = [{"id": b["id"], "type": "function",
-                      "function": {"name": b["name"], "arguments": json.dumps(b.get("input", {}), ensure_ascii=False)}}
-                     for b in content if b.get("type") == "tool_use"]
+            calls = []
+            for b in content:
+                if b.get("type") != "tool_use":
+                    continue
+                call = {"id": b["id"], "type": "function",
+                        "function": {"name": b["name"], "arguments": json.dumps(b.get("input", {}), ensure_ascii=False)}}
+                if b.get("extra_content"):                 # e.g. Gemini 3 thought_signature: must be echoed back unchanged
+                    call["extra_content"] = b["extra_content"]
+                calls.append(call)
             msg: dict[str, Any] = {"role": "assistant", "content": text or None}
             if calls:
                 msg["tool_calls"] = calls
@@ -162,7 +168,10 @@ class OpenAICompatLLM:
                 raise LLMError("other", "Model returned an invalid tool call")
             cid = tc.get("id") or f"call_{uuid.uuid4().hex[:12]}"
             calls.append(ToolCall(cid, fn["name"], args))
-            content.append({"type": "tool_use", "id": cid, "name": fn["name"], "input": args})
+            block: dict[str, Any] = {"type": "tool_use", "id": cid, "name": fn["name"], "input": args}
+            if tc.get("extra_content"):                    # provider-specific data needed on the next request
+                block["extra_content"] = tc["extra_content"]
+            content.append(block)
         u = data.get("usage") or {}
         usage = {"input_tokens": int(u.get("prompt_tokens") or 0), "output_tokens": int(u.get("completion_tokens") or 0)}
         return LLMResponse(text, calls, "tool_use" if calls else "end_turn", content, usage, data.get("model"), data.get("id"))

@@ -194,14 +194,15 @@ cd frontend && npm install && npm run build && cd ..
 ```
 
 ### Final Phase 3 verification (re-run after the last edits)
-- Mocked (pytest): 377 passed, including `test_demo_path_r003_text_call_to_saved_summary` (R003, Hindi, text call through REST + WebSocket to a saved summary).
+- Mocked (pytest): 378 passed, including `test_demo_path_r003_text_call_to_saved_summary` (R003, Hindi, text call through REST + WebSocket to a saved summary).
 - Real headless Chrome: `scripts/e2e_browser_smoke.py text` and `voice` pass. They drive retailer R002 (Modern Kirana Store), with a scripted model. The voice run uses Chrome's fake microphone tone and a mock STT.
 - Frontend: vitest 20 passed, `tsc -b` clean, `npm run build` OK.
-- Live provider (Deepgram/Whisper/OpenAI TTS), live Claude API, real human speech, real speaker output: NOT tested.
+- Live model: Gemini smoke test passed (text, Hindi). Live Claude API, Deepgram/Whisper/OpenAI TTS, real human speech, real speaker output: NOT tested.
 
 ### Optional free / local model backend
 `agent/llm_openai_compat.py` lets the same agent run on any OpenAI-compatible server instead of Claude. Select it with environment variables (default stays `anthropic`):
 - `MARICO_LLM_PROVIDER` = `groq` | `gemini` | `openrouter` | `ollama` | `openai_compat`
 - `MARICO_LLM_MODEL` (required for these providers; choose a model that supports tool calling, check the provider's current list)
 - Key variable per provider: `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`; Ollama needs none. `MARICO_LLM_BASE_URL` overrides the preset URL.
-- Status: tested only against a fake transport (message/tool translation, error mapping, malformed tool arguments and truncation rejected, no secrets in diagnostics). NOT tested against any real free provider. Weaker models may follow the prompt, tool use and Hindi less reliably; the deterministic guards (consent, quantity grounding, stock, DNC) are unchanged and still apply.
+- Live status: `scripts/live_checks.py smoke` passed against Google Gemini (`gemini-3.5-flash-lite`, Hindi text, 11 calls, 7 of 7 checks, no order created). Gemini 3 needs each tool call's `thought_signature` echoed back; the adapter keeps and resends provider `extra_content` (test added). Other providers are untested live.
+- Status of the other tests: tested only against a fake transport (message/tool translation, error mapping, malformed tool arguments and truncation rejected, no secrets in diagnostics). NOT tested against any real free provider. Weaker models may follow the prompt, tool use and Hindi less reliably; the deterministic guards (consent, quantity grounding, stock, DNC) are unchanged and still apply.

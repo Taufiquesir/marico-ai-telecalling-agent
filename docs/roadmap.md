@@ -1,7 +1,7 @@
 # Future Roadmap: from prototype to production
 
 ## What exists today
-A working simulated-call prototype: deterministic engine, Claude (or free-model) conversation agent with safety guards, browser voice and text console, operations dashboard, 377 automated tests. See `docs/agent_design.md` for what was verified and what was not.
+A working simulated-call prototype: deterministic engine, Claude (or free-model) conversation agent with safety guards, browser voice and text console, operations dashboard, 378 automated tests. See `docs/agent_design.md` for what was verified and what was not.
 
 ## Gaps to close before production
 

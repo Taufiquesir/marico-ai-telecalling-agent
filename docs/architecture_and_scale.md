@@ -35,7 +35,7 @@ This is a design and sizing exercise. None of it has been built or load-tested. 
 5. **Data layer:** replace SQLite with PostgreSQL. The write path that reserves stock must stay a single atomic transaction per order. Inventory moves from a daily snapshot to a near-real-time feed from the distributor management system. Call state moves from process memory to Redis so any worker can resume a call.
 6. **Integration:** confirmed orders are pushed to the distributor/DMS or order system through an idempotent API (the order id already prevents duplicates).
 7. **Observability:** per-call traces (the event log exists), dashboards for answer rate, completion rate, latency per stage, fallback rate, escalation reasons, and order-level audit.
-8. **Quality and safety:** call recording with consent, transcript review sampling by language, regression suite of scripted scenarios (the current 377 tests are the starting point), canary rollout by region.
+8. **Quality and safety:** call recording with consent, transcript review sampling by language, regression suite of scripted scenarios (the current 378 tests are the starting point), canary rollout by region.
 
 ### Main risks at scale
 - Speech accuracy for Indian languages and noisy shops; each language needs its own accuracy test with native speakers.

@@ -47,7 +47,7 @@ An AI telecalling agent for Marico's General Trade (kirana) retailers. For each 
 | Frontend | React 19, Vite 7, TypeScript, Web Audio API, Vitest |
 | Language model | Claude through the official Anthropic SDK, **or** any OpenAI-compatible server (Groq, Gemini, OpenRouter, local Ollama) selected by environment variables |
 | Speech | Browser speech recognition / synthesis by default (no credentials); optional Deepgram, Whisper and OpenAI TTS adapters |
-| Tests | 377 Python tests, 20 frontend tests, plus two real-Chrome smoke scripts |
+| Tests | 378 Python tests, 20 frontend tests, plus two real-Chrome smoke scripts |
 | Source of truth for business rules | Plain, unit-tested Python in `engine/` and `config/business_rules.py`, not the language model |
 
 The central design rule: **the language model converses; Python decides.** Identity, prices, stock, quantities, consent, do-not-call and order creation are enforced in code. A wrong or manipulated model reply cannot create a wrong order.
@@ -58,12 +58,12 @@ The central design rule: **the language model converses; Python decides.** Ident
 
 | Category | What it covers | Result |
 |---|---|---|
-| **Tested with mocks and fakes** | Full Python suite (scripted model, mock STT/TTS, fake HTTP for provider adapters, fake Anthropic network for the SDK path) and frontend unit tests | 377 Python tests and 20 frontend tests passed at the last run |
+| **Tested with mocks and fakes** | Full Python suite (scripted model, mock STT/TTS, fake HTTP for provider adapters, fake Anthropic network for the SDK path) and frontend unit tests | 378 Python tests and 20 frontend tests passed at the last run |
 | **Tested in real headless Chrome** | `scripts/e2e_browser_smoke.py text`: real server, real WebSocket, a text call through the UI to a confirmed order (6 checks). `... voice`: Chrome's fake microphone device through voice activity detection, recording and the WebSocket to a mock STT (5 checks). Both use a **scripted model**. | Both passed |
-| **Tested with a live provider** | The live Claude API, any free provider, Deepgram, Whisper, OpenAI TTS | **Not tested.** No working key or hardware was available during development. |
+| **Tested with a live provider** | `scripts/live_checks.py smoke` against **Google Gemini** (`gemini-3.5-flash-lite`) through the OpenAI-compatible adapter: a Hindi text conversation with a scripted retailer, 11 model calls, 7 of 7 checks passed (tool calls, multi-step add and summary, no order created). This found and fixed one real adapter bug (Gemini 3 `thought_signature`). | **Passed for Gemini, text only.** The live Claude API, Deepgram, Whisper and OpenAI TTS were **not** tested. |
 | **Not tested** | Real human speech and recognition accuracy (especially Hindi), real text-to-speech audio, a real microphone and speaker, latency, voice in the seven regional languages, load and concurrency at scale | **Not tested** |
 
-Things this README will **not** claim: that voice works end to end with real audio, that all ten languages work by voice, that the free or paid model behaves well live, or any measured business uplift.
+Things this README will **not** claim: that voice works end to end with real audio, that all ten languages work (the live check covered Hindi text only), that Claude was tested live, that Gemini was tested beyond one short scripted conversation, or any measured business uplift.
 
 To close the gaps yourself, follow [section 18](#18-live-and-manual-verification-procedures).
 
@@ -216,7 +216,7 @@ Data-use principles from the brief and how they are honoured:
 │   ├── demo_conversations.py       scripted replays of real conversations (no key needed)
 │   ├── e2e_browser_smoke.py        real headless Chrome checks (text and voice)
 │   └── live_checks.py              live model checks (needs a key; costs calls)
-├── tests/                          377 Python tests
+├── tests/                          378 Python tests
 ├── docs/                           submitted documentation
 └── submission_slides/              presentation decks (PPTX and PDF)
 ```
@@ -644,7 +644,7 @@ Surprise scenarios you can try: a callback request, "do not call me again", a co
 ### Commands
 
 ```bash
-.venv/bin/python -m pytest -q                       # 377 tests, no network or key needed
+.venv/bin/python -m pytest -q                       # 378 tests, no network or key needed
 
 cd frontend
 npx vitest run                                      # 20 tests (3 files)
@@ -818,9 +818,9 @@ Summary (details in [`docs/architecture_and_scale.md`](docs/architecture_and_sca
 
 **Is this a real voice agent?** The voice path is built and tested with mocks and a fake microphone in real Chrome. It has not been tested with real speech, a real microphone, or a real speech service. Use section 18 to test it.
 
-**Does it work with Claude?** The Claude path is tested against the real SDK with a fake network and with a scripted model. It has not been run against the live API in this repository's tests.
+**Does it work with a live model?** Yes for Google Gemini: one live smoke test passed (Hindi, text, scripted retailer). The Claude path is tested against the real SDK with a fake network and has not been run against the live API.
 
-**Can it run for free?** Yes: set a free provider or local Ollama (section 15). Quality will vary and has not been tested live.
+**Can it run for free?** Yes. Gemini was verified live with `MARICO_LLM_PROVIDER=gemini` and `MARICO_LLM_MODEL=gemini-3.5-flash-lite` (model names change; Google retired `gemini-2.5-flash` for new users, so check AI Studio). Other free providers and local Ollama are untested.
 
 **Why does the model not set prices or confirm orders?** Because those must be correct and auditable. Code enforces them, so a wrong model reply cannot create a wrong order.
 

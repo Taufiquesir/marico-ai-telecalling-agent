@@ -259,3 +259,16 @@ def test_compat_not_configured_without_key_or_model(monkeypatch):
     assert not OpenAICompatLLM("groq", "m").is_configured()
     assert OpenAICompatLLM("ollama", "llama3.1").is_configured()          # local: no key needed
     assert not OpenAICompatLLM("ollama", "").is_configured()
+
+
+def test_compat_echoes_provider_extra_content_such_as_gemini_thought_signature(monkeypatch):
+    sig = {"google": {"thought_signature": "abc123"}}
+    ok = {"choices": [{"finish_reason": "tool_calls", "message": {"content": None, "tool_calls": [
+        {"id": "c1", "type": "function", "extra_content": sig, "function": {"name": "get_summary", "arguments": "{}"}}]}}]}
+    llm, seen = _compat([(200, ok), (200, {"choices": [{"finish_reason": "stop", "message": {"content": "ok"}}]})], monkeypatch)
+    r1 = llm.create_message([], [{"role": "user", "content": "hi"}], [])
+    assert r1.content[0]["extra_content"] == sig                         # kept in the history block
+    hist = [{"role": "user", "content": "hi"}, {"role": "assistant", "content": r1.content},
+            {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "c1", "content": "{}"}]}]
+    llm.create_message([], hist, [])
+    assert seen[1][2]["messages"][2]["tool_calls"][0]["extra_content"] == sig   # sent back unchanged
